@@ -55,6 +55,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .opt-list li.selected{border-color:#2196f3;background:#e3f2fd}
 .opt-list li.correct{border-color:#4caf50;background:#e8f5e9}
 .opt-list li.wrong{border-color:#f44336;background:#ffebee}
+.opt-list li.disabled{cursor:default}
+.opt-list li.disabled:hover{border-color:#e0e0e0;background:transparent}
+.opt-list li.correct.disabled:hover{border-color:#4caf50;background:#e8f5e9}
+.opt-list li.wrong.disabled:hover{border-color:#f44336;background:#ffebee}
 .opt-list li .opt-label{font-weight:700;margin-right:8px;min-width:22px}
 .opt-list li .opt-text{flex:1}
 .opt-list.tf li{display:block;text-align:center;font-size:1.05em;padding:12px}
@@ -66,6 +70,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .tf-btn.selected{border-color:#2196f3;background:#e3f2fd;color:#1565c0}
 .tf-btn.correct{border-color:#4caf50;background:#e8f5e9;color:#2e7d32}
 .tf-btn.wrong{border-color:#f44336;background:#ffebee;color:#c62828}
+.tf-btn.disabled{cursor:default}
+.tf-btn.disabled:hover{border-color:#e0e0e0}
+
+/* Feedback (practice mode) */
+.feedback{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:.9em}
+.feedback.correct{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9}
+.feedback.wrong{background:#ffebee;color:#c62828;border:1px solid #ffcdd2}
+.feedback .fb-title{font-weight:700;margin-bottom:2px}
 
 /* Big question textarea */
 .big-textarea{width:100%;min-height:140px;padding:12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:.95em;font-family:inherit;resize:vertical;line-height:1.7}
@@ -103,6 +115,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 
 /* Hint for big questions */
 .hint{font-size:.8em;color:#999;margin-top:4px}
+
+/* Live score badge (practice mode) */
+.live-score{display:inline-block;background:#4caf50;color:#fff;border-radius:12px;padding:2px 10px;font-size:.8em;font-weight:600;margin-left:8px}
+.live-score.wrong{background:#f44336}
 </style>
 </head>
 <body>
@@ -113,68 +129,109 @@ const QDATA = {"single":[{"id":1,"stem":"1938年,毛泽东在党的六届六中�
 
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-let state = { mode: null, questions: [], answers: {}, submitted: false, review: null };
+// State:
+// mode: 'practice' | 'exam' | null
+// answered: {qi: true/false} — for practice mode, tracks which questions have been answered (locked)
+// answers: {qi: answer_value}
+// submitted: boolean (exam mode: all locked after submit)
+let state = { mode: null, questions: [], answers: {}, submitted: false, answered: {} };
 
 function goHome(){
-  state = { mode: null, questions: [], answers: {}, submitted: false, review: null };
+  state = { mode: null, questions: [], answers: {}, submitted: false, answered: {} };
   render();
 }
 
-function startPractice(){
-  state.mode = 'practice';
-  state.submitted = false;
-  state.answers = {};
-  // 10 single, 10 multi, 10 tf
+function genQuestions(){
   const singles = shuffle(QDATA.single).slice(0,10);
   const multis = shuffle(QDATA.multi).slice(0,10);
   const tfs = shuffle(QDATA.tf).slice(0,10);
   const bigs = shuffle(QDATA.big).slice(0,4);
-  state.questions = [
+  return [
     ...singles.map(q=>({...q,_type:'single'})),
     ...multis.map(q=>({...q,_type:'multi'})),
     ...tfs.map(q=>({...q,_type:'tf'})),
     ...bigs.map(q=>({...q,_type:'big'}))
   ];
-  state.answers = {};
-  state.questions.forEach((q,i)=>{ state.answers[i] = q._type==='multi' ? [] : (q._type==='big' ? '' : null) });
+}
+
+function startPractice(){
+  state = { mode: 'practice', questions: genQuestions(), answers: {}, submitted: false, answered: {} };
+  state.questions.forEach((q,i)=>{
+    state.answers[i] = q._type==='multi' ? [] : (q._type==='big' ? '' : null);
+  });
   render();
 }
 
 function startExam(){
-  startPractice(); // same structure
-  state.mode = 'exam';
+  state = { mode: 'exam', questions: genQuestions(), answers: {}, submitted: false, answered: {} };
+  state.questions.forEach((q,i)=>{
+    state.answers[i] = q._type==='multi' ? [] : (q._type==='big' ? '' : null);
+  });
   render();
 }
 
+// Practice mode: selecting an option immediately locks and shows answer
 function selectOption(qi, letter){
-  if(state.submitted) return;
   const q = state.questions[qi];
-  if(q._type === 'single'){
-    state.answers[qi] = letter;
-  } else if(q._type === 'multi'){
-    let cur = state.answers[qi] || [];
-    if(cur.includes(letter)){ state.answers[qi] = cur.filter(x=>x!==letter); }
-    else { state.answers[qi] = [...cur, letter]; }
+  if(state.mode === 'exam'){
+    // exam mode: free toggle until submitted
+    if(state.submitted) return;
+    if(q._type === 'single'){
+      state.answers[qi] = letter;
+    } else if(q._type === 'multi'){
+      let cur = state.answers[qi] || [];
+      if(cur.includes(letter)){ state.answers[qi] = cur.filter(x=>x!==letter); }
+      else { state.answers[qi] = [...cur, letter]; }
+    }
+  } else {
+    // practice mode: single/tf answer immediately on click; multi needs confirm
+    if(state.answered[qi]) return; // locked
+    if(q._type === 'single'){
+      state.answers[qi] = letter;
+      state.answered[qi] = true;
+    } else if(q._type === 'multi'){
+      // toggle selection (not locked yet)
+      let cur = state.answers[qi] || [];
+      if(cur.includes(letter)){ state.answers[qi] = cur.filter(x=>x!==letter); }
+      else { state.answers[qi] = [...cur, letter]; }
+    }
   }
   render();
 }
 
+// Practice mode: confirm multi-choice answer
+function confirmMulti(qi){
+  state.answered[qi] = true;
+  render();
+}
+
+// Practice mode: skip multi (no selection)
+function practiceSkipMulti(qi){
+  state.answered[qi] = true;
+  render();
+}
+
 function selectTF(qi, val){
-  if(state.submitted) return;
-  state.answers[qi] = val;
+  if(state.mode === 'exam'){
+    if(state.submitted) return;
+    state.answers[qi] = val;
+  } else {
+    if(state.answered[qi]) return;
+    state.answers[qi] = val;
+    state.answered[qi] = true;
+  }
   render();
 }
 
 function inputBig(qi, val){
   if(state.submitted) return;
   state.answers[qi] = val;
-  // Don't re-render to keep focus; just update state
+  // Don't re-render to keep focus
 }
 
 function submitQuiz(){
   state.submitted = true;
   render();
-  // Scroll to result
   setTimeout(()=>{
     const el = document.getElementById('result-area');
     if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
@@ -202,11 +259,38 @@ function calcScore(){
       if(ans === correct){ score += 2; correctCount++; }
     } else if(q._type === 'big'){
       totalCount++;
-      score += 10; // big questions are self-graded, full 10 each
-      correctCount++; // counted as done
+      score += 10;
+      correctCount++;
     }
   });
   return { score, correctCount, totalCount };
+}
+
+// Practice mode: calculate live score for answered objective questions only
+function calcLiveScore(){
+  let score = 0;
+  let answeredObj = 0;
+  let correctObj = 0;
+  state.questions.forEach((q,i)=>{
+    if(q._type === 'big') return;
+    if(!state.answered[i] && !state.submitted) return; // not yet answered
+    answeredObj++;
+    if(q._type === 'single'){
+      if(state.answers[i] === q.answer){ score += 2; correctObj++; }
+    } else if(q._type === 'tf'){
+      const correct = q.answer === '√';
+      if((state.answers[i]==='true' && correct) || (state.answers[i]==='false' && !correct)){ score += 2; correctObj++; }
+    } else if(q._type === 'multi'){
+      const ans = [...(state.answers[i]||[])].sort().join('');
+      const correct = [...q.answer].sort().join('');
+      if(ans === correct){ score += 2; correctObj++; }
+    }
+  });
+  return { score, answeredObj, correctObj };
+}
+
+function isAnswered(qi){
+  return state.answered[qi] || state.submitted;
 }
 
 function render(){
@@ -219,6 +303,7 @@ function render(){
   }
 
   const isExam = state.mode === 'exam';
+  const isPractice = state.mode === 'practice';
   let html = '';
 
   // Top bar
@@ -232,13 +317,25 @@ function render(){
   // Quiz
   html += '<div class="container"><div class="quiz-area">';
 
+  // Practice mode: live score badge
+  if(isPractice && !state.submitted){
+    const { score, answeredObj, correctObj } = calcLiveScore();
+    const allObjAnswered = state.questions.every((q,i)=> q._type==='big' || isAnswered(i));
+    html += `<div style="margin:6px 0 12px;padding:10px 16px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:.9em;color:#666">已答 ${answeredObj}/30 道客观题　正确 ${correctObj} 道</span>
+      <span class="live-score ${correctObj < answeredObj-correctObj ? 'wrong':''}" style="${correctObj===answeredObj && answeredObj>0 ? '':'display:none'}">${correctObj===answeredObj && answeredObj>0 ? '全对':''}</span>
+      <span style="font-size:1em;font-weight:700;color:#1a1a2e">实时得分：<span style="color:#4caf50">${score}</span> / 60</span>
+    </div>`;
+  }
+
   // Objective section header
   html += '<h3 style="margin:6px 0 10px;color:#1a1a2e">第一部分：客观题（共60分）</h3>';
 
   state.questions.forEach((q,i)=>{
-    if(q._type === 'big') return; // big questions rendered later
+    if(q._type === 'big') return;
     const typeLabel = q._type==='single'?'单选':q._type==='multi'?'多选':'判断';
     const typeClass = q._type;
+    const locked = isAnswered(i);
     html += `<div class="q-card">
       <div class="q-header">
         <span class="q-type ${typeClass}">${typeLabel}</span>
@@ -253,10 +350,11 @@ function render(){
       letters.forEach(l=>{
         const isSel = selected.includes(l);
         let cls = isSel ? 'selected' : '';
-        if(state.submitted){
+        if(locked){
+          cls += ' disabled';
           const isCorrect = q.answer.includes(l) || (Array.isArray(q.answer)?q.answer.includes(l):q.answer===l);
-          if(isCorrect) cls = 'correct';
-          else if(isSel && !isCorrect) cls = 'wrong';
+          if(isCorrect) cls = 'correct disabled';
+          else if(isSel && !isCorrect) cls = 'wrong disabled';
         }
         html += `<li class="${cls}" onclick="selectOption(${i},'${l}')">
           <span class="opt-label">${l}</span>
@@ -264,12 +362,23 @@ function render(){
         </li>`;
       });
       html += '</ul>';
-      if(state.submitted){
+
+      // Practice mode: show feedback when locked
+      if(locked && isPractice){
         const yourAns = q._type==='multi' ? (state.answers[i]||[]).sort().join('') : state.answers[i];
         const correctAns = q._type==='multi' ? [...q.answer].sort().join('') : q.answer;
         const ok = yourAns === correctAns;
-        html += `<div style="margin-top:8px;font-size:.85em;color:${ok?'#2e7d32':'#c62828'}">
-          <strong>${ok?'✓ 正确':'✗ 错误'}</strong>　你的答案：${yourAns||'未作答'}　正确答案：${correctAns}
+        html += `<div class="feedback ${ok?'correct':'wrong'}">
+          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}</div>
+          <div>你的答案：${yourAns||'未作答'}　|　正确答案：${correctAns}</div>
+        </div>`;
+      }
+
+      // Practice mode: multi confirm button
+      if(isPractice && !locked && q._type==='multi' && (state.answers[i]||[]).length>0){
+        html += `<div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" onclick="confirmMulti(${i})">确认答案</button>
+          <button class="btn btn-outline btn-sm" onclick="practiceSkipMulti(${i})">跳过</button>
         </div>`;
       }
     } else if(q._type === 'tf'){
@@ -279,19 +388,22 @@ function render(){
       ['true','false'].forEach(v=>{
         let cls = '';
         if(sel === v) cls = 'selected';
-        if(state.submitted){
-          if((v==='true') === correct) cls = 'correct';
-          else if(sel === v) cls = 'wrong';
+        if(locked){
+          cls += ' disabled';
+          if((v==='true') === correct) cls = 'correct disabled';
+          else if(sel === v) cls = 'wrong disabled';
         }
         const label = v==='true' ? '√ 正确' : '× 错误';
         html += `<button class="tf-btn ${cls}" onclick="selectTF(${i},'${v}')">${label}</button>`;
       });
       html += '</div>';
-      if(state.submitted){
+
+      if(locked && isPractice){
         const yourAns = sel === 'true' ? '√' : (sel === 'false' ? '×' : '未作答');
         const ok = (sel==='true' && correct) || (sel==='false' && !correct);
-        html += `<div style="margin-top:8px;font-size:.85em;color:${ok?'#2e7d32':'#c62828'}">
-          <strong>${ok?'✓ 正确':'✗ 错误'}</strong>　你的答案：${yourAns}　正确答案：${q.answer}
+        html += `<div class="feedback ${ok?'correct':'wrong'}">
+          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}</div>
+          <div>你的答案：${yourAns}　|　正确答案：${q.answer}</div>
         </div>`;
       }
     }
@@ -334,8 +446,8 @@ function render(){
     html += '</div>';
   });
 
-  // Submit bar (only if not submitted)
-  if(!state.submitted){
+  // Submit bar (exam mode only)
+  if(isExam && !state.submitted){
     const answered = state.questions.filter((q,i)=>{
       if(q._type==='multi') return (state.answers[i]||[]).length>0;
       if(q._type==='big') return (state.answers[i]||'').trim().length>0;
@@ -350,10 +462,24 @@ function render(){
     </div>`;
   }
 
+  // Practice mode: finish button when all objective questions answered
+  if(isPractice && !state.submitted){
+    const allObjAnswered = state.questions.every((q,i)=> q._type==='big' || isAnswered(i));
+    if(allObjAnswered){
+      html += `<div class="submit-bar">
+        <div class="progress-info">客观题已全部完成！</div>
+        <div>
+          <button class="btn btn-primary" onclick="startPractice()">再来一轮</button>
+          <button class="btn btn-outline" style="margin-left:8px" onclick="goHome()">返回首页</button>
+        </div>
+      </div>`;
+    }
+  }
+
   html += '</div>'; // container
 
-  // Result overlay
-  if(state.submitted){
+  // Result overlay (exam mode)
+  if(state.submitted && isExam){
     const { score, correctCount, totalCount } = calcScore();
     const passed = score >= 90;
     html += `<div id="result-area" class="result-overlay">
@@ -367,6 +493,21 @@ function render(){
           <div>大题得分：40 / 40 分（默写即得分）</div>
         </div>
         <div class="actions">
+          <button class="btn btn-primary" onclick="startExam()">再来一轮</button>
+          <button class="btn btn-outline" onclick="goHome()">返回首页</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Practice mode: show result when all done
+  if(state.submitted && isPractice){
+    const { score, correctCount, totalCount } = calcScore();
+    html += `<div id="result-area" class="result-overlay">
+      <div class="result-box">
+        <div class="score-big pass">${score}</div>
+        <div class="score-label">客观题得分：${Math.max(0,score-40)} / 60　大题：40 / 40</div>
+        <div class="actions">
           <button class="btn btn-primary" onclick="startPractice()">再来一轮</button>
           <button class="btn btn-outline" onclick="goHome()">返回首页</button>
         </div>
@@ -375,7 +516,6 @@ function render(){
   }
 
   app.innerHTML = html;
-  // Re-attach onclick for practice/exam home buttons
 }
 
 function renderHome(){
@@ -386,12 +526,12 @@ function renderHome(){
       <div class="mode-card practice">
         <div class="icon">📝</div>
         <h3>自测练习</h3>
-        <p>随机抽题，即时判分，错题对照</p>
+        <p>逐题作答，选完即出答案，实时反馈</p>
       </div>
       <div class="mode-card exam">
         <div class="icon">🎯</div>
         <h3>模拟考试</h3>
-        <p>完整100分模拟，提交后出成绩</p>
+        <p>完整100分模拟，提交后统一出成绩</p>
       </div>
     </div>
     <div style="margin-top:24px;color:#999;font-size:.8em">
@@ -407,6 +547,8 @@ window.selectOption = selectOption;
 window.selectTF = selectTF;
 window.inputBig = inputBig;
 window.submitQuiz = submitQuiz;
+window.confirmMulti = confirmMulti;
+window.practiceSkipMulti = practiceSkipMulti;
 
 render();
 </script>
