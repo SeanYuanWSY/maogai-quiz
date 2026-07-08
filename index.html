@@ -18,8 +18,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .mode-card .icon{font-size:2.4em;margin-bottom:8px}
 .mode-card h3{font-size:1.2em;margin-bottom:6px}
 .mode-card p{font-size:.85em;color:#888}
+.mode-card .badge{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:12px;font-size:.75em;font-weight:600}
 .mode-card.practice{border-top:4px solid #4caf50}
 .mode-card.exam{border-top:4px solid #2196f3}
+.mode-card.wrongbook{border-top:4px solid #f44336}
+.mode-card.wrongbook .badge{background:#ffebee;color:#c62828}
+.mode-card.wrongbook.disabled{opacity:.4;cursor:not-allowed}
+.mode-card.wrongbook.disabled:hover{transform:none;box-shadow:0 2px 12px rgba(0,0,0,.08)}
 
 /* Top bar */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06);position:sticky;top:0;z-index:100}
@@ -33,6 +38,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .btn-blue:hover{background:#1e88e5}
 .btn-outline{background:#fff;color:#333;border:1px solid #ddd}
 .btn-outline:hover{background:#f5f5f5}
+.btn-warn{background:#ff9800;color:#fff}
+.btn-warn:hover{background:#f57c00}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-sm{padding:5px 12px;font-size:.8em}
 
@@ -48,6 +55,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .q-card .q-stem{font-size:1em;margin-bottom:14px;line-height:1.7}
 .q-card .q-stem .pts{font-size:.75em;color:#999;margin-left:6px}
 
+/* Wrongbook streak badge */
+.wb-streak{font-size:.75em;padding:2px 8px;border-radius:10px;background:#fff3e0;color:#e65100;font-weight:600;margin-left:8px}
+
 /* Options */
 .opt-list{list-style:none}
 .opt-list li{padding:10px 14px;margin-bottom:8px;border:1.5px solid #e0e0e0;border-radius:8px;cursor:pointer;transition:all .12s;display:flex;align-items:center}
@@ -61,7 +71,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .opt-list li.wrong.disabled:hover{border-color:#f44336;background:#ffebee}
 .opt-list li .opt-label{font-weight:700;margin-right:8px;min-width:22px}
 .opt-list li .opt-text{flex:1}
-.opt-list.tf li{display:block;text-align:center;font-size:1.05em;padding:12px}
 
 /* TF buttons */
 .tf-btns{display:flex;gap:12px;margin-top:8px}
@@ -73,7 +82,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .tf-btn.disabled{cursor:default}
 .tf-btn.disabled:hover{border-color:#e0e0e0}
 
-/* Feedback (practice mode) */
+/* Uncertain button */
+.uncertain-bar{margin-top:8px;display:flex;gap:8px;align-items:center}
+.uncertain-btn{padding:6px 16px;border:2px dashed #ff9800;border-radius:8px;background:#fff3e0;color:#e65100;cursor:pointer;font-size:.85em;font-weight:600;transition:all .12s}
+.uncertain-btn:hover{background:#ffe0b2}
+.uncertain-btn.active{background:#ff9800;color:#fff;border-style:solid}
+.uncertain-hint{font-size:.8em;color:#999}
+
+/* Feedback */
 .feedback{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:.9em}
 .feedback.correct{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9}
 .feedback.wrong{background:#ffebee;color:#c62828;border:1px solid #ffcdd2}
@@ -93,7 +109,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 
 /* Result */
 .result-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:200}
-.result-box{background:#fff;border-radius:16px;padding:36px 44px;text-align:center;max-width:420px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.result-box{background:#fff;border-radius:16px;padding:36px 44px;text-align:center;max-width:480px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.3)}
 .result-box .score-big{font-size:3.2em;font-weight:800;margin:10px 0}
 .result-box .score-big.pass{color:#4caf50}
 .result-box .score-big.fail{color:#f44336}
@@ -102,28 +118,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .result-box .detail div{padding:3px 0}
 .result-box .actions{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
-/* Review */
-.review-section{margin-top:8px}
-.review-item{background:#fff;border-radius:8px;padding:14px 16px;margin-bottom:8px;border-left:4px solid #ccc}
-.review-item.correct-item{border-left-color:#4caf50}
-.review-item.wrong-item{border-left-color:#f44336}
-.review-item .ri-stem{font-size:.95em;margin-bottom:6px}
-.review-item .ri-ans{font-size:.85em;color:#666}
-.review-item .ri-ans .your{color:#c62828}
-.review-item .ri-ans .right{color:#2e7d32}
-.hidden{display:none}
-
-/* Hint for big questions */
-.hint{font-size:.8em;color:#999;margin-top:4px}
-
 /* Explanation */
 .explanation{margin-top:10px;padding:14px;background:#fffde7;border-radius:8px;border-left:4px solid #fbc02d;font-size:.88em;line-height:1.8;color:#555}
 .explanation .exp-title{font-weight:700;color:#f57f17;margin-bottom:4px;font-size:.92em}
 .explanation .exp-body{white-space:pre-wrap}
 
-/* Live score badge (practice mode) */
+/* Live score badge */
 .live-score{display:inline-block;background:#4caf50;color:#fff;border-radius:12px;padding:2px 10px;font-size:.8em;font-weight:600;margin-left:8px}
 .live-score.wrong{background:#f44336}
+
+/* Wrongbook stats on home */
+.wb-stats{margin-top:16px;padding:14px 20px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.06);max-width:600px;margin-left:auto;margin-right:auto;text-align:left}
+.wb-stats h4{font-size:.9em;color:#666;margin-bottom:8px}
+.wb-stats .wb-row{display:flex;justify-content:space-between;font-size:.85em;padding:4px 0;border-bottom:1px solid #f0f0f0}
+.wb-stats .wb-row:last-child{border-bottom:none}
+.wb-stats .wb-clear{margin-top:10px;text-align:center}
+
+.hint{font-size:.8em;color:#999;margin-top:4px}
 </style>
 </head>
 <body>
@@ -134,19 +145,96 @@ const QDATA = {"single":[{"id":1,"stem":"1938年,毛泽东在党的六届六中�
 
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-// State:
-// mode: 'practice' | 'exam' | null
-// answered: {qi: true/false} — for practice mode, tracks which questions have been answered (locked)
-// answers: {qi: answer_value}
-// submitted: boolean (exam mode: all locked after submit)
-let state = { mode: null, questions: [], answers: {}, submitted: false, answered: {} };
+// ===================== Wrong Book (localStorage) =====================
+const WB_KEY = 'maogai_wrongbook_v1';
+
+function loadWrongBook(){
+  try { return JSON.parse(localStorage.getItem(WB_KEY) || '{}'); }
+  catch(e){ return {}; }
+}
+
+function saveWrongBook(wb){
+  localStorage.setItem(WB_KEY, JSON.stringify(wb));
+}
+
+// wb: { "single_5": {type:'single', id:5, streak:0}, "tf_12": {...}, "multi_3": {...} }
+function getWbKey(qType, qId){ return qType + '_' + qId; }
+
+function addToWrongBook(qType, qId){
+  const wb = loadWrongBook();
+  const key = getWbKey(qType, qId);
+  if(!wb[key]){
+    wb[key] = { type: qType, id: qId, streak: 0 };
+    saveWrongBook(wb);
+  }
+}
+
+// Returns true if question was removed (streak reached 3)
+function markWbCorrect(qType, qId){
+  const wb = loadWrongBook();
+  const key = getWbKey(qType, qId);
+  if(wb[key]){
+    wb[key].streak = (wb[key].streak || 0) + 1;
+    if(wb[key].streak >= 3){
+      delete wb[key];
+      saveWrongBook(wb);
+      return true; // removed
+    } else {
+      saveWrongBook(wb);
+      return false;
+    }
+  }
+  return false;
+}
+
+function markWbWrong(qType, qId){
+  const wb = loadWrongBook();
+  const key = getWbKey(qType, qId);
+  if(wb[key]){
+    wb[key].streak = 0; // reset streak
+    saveWrongBook(wb);
+  }
+}
+
+function getWrongBookCount(){
+  return Object.keys(loadWrongBook()).length;
+}
+
+function clearWrongBook(){
+  localStorage.removeItem(WB_KEY);
+}
+
+// Get wrong book questions as array of {type, id}
+function getWrongBookQuestions(){
+  const wb = loadWrongBook();
+  const result = [];
+  for(const key of Object.keys(wb)){
+    result.push(wb[key]);
+  }
+  return result;
+}
+
+// ===================== State =====================
+let state = { mode: null, questions: [], answers: {}, submitted: false, answered: {}, uncertain: {}, wbRemoved: [], removedWbThisSession: [] };
 
 function goHome(){
-  state = { mode: null, questions: [], answers: {}, submitted: false, answered: {} };
+  state = { mode: null, questions: [], answers: {}, submitted: false, answered: {}, uncertain: {}, wbRemoved: [], removedWbThisSession: [] };
   render();
 }
 
-function genQuestions(){
+// ===================== Question Generation =====================
+// Practice mode: ALL questions, shuffled
+function genAllQuestions(){
+  const singles = shuffle(QDATA.single).map(q=>({...q,_type:'single'}));
+  const multis = shuffle(QDATA.multi).map(q=>({...q,_type:'multi'}));
+  const tfs = shuffle(QDATA.tf).map(q=>({...q,_type:'tf'}));
+  const bigs = shuffle(QDATA.big).map(q=>({...q,_type:'big'}));
+  // Interleave types for variety: shuffle each section, then combine
+  return [...singles, ...multis, ...tfs, ...bigs];
+}
+
+// Exam mode: 10 single + 10 multi + 10 tf + 4 big (unchanged)
+function genExamQuestions(){
   const singles = shuffle(QDATA.single).slice(0,10);
   const multis = shuffle(QDATA.multi).slice(0,10);
   const tfs = shuffle(QDATA.tf).slice(0,10);
@@ -159,43 +247,71 @@ function genQuestions(){
   ];
 }
 
-function startPractice(){
-  state = { mode: 'practice', questions: genQuestions(), answers: {}, submitted: false, answered: {} };
+// Wrong book mode: questions from wrong book only
+function genWrongBookQuestions(){
+  const wbItems = getWrongBookQuestions();
+  if(wbItems.length === 0) return [];
+  const result = [];
+  for(const item of wbItems){
+    let q = null;
+    if(item.type === 'single'){ q = QDATA.single.find(x=>x.id===item.id); if(q) result.push({...q,_type:'single'}); }
+    else if(item.type === 'multi'){ q = QDATA.multi.find(x=>x.id===item.id); if(q) result.push({...q,_type:'multi'}); }
+    else if(item.type === 'tf'){ q = QDATA.tf.find(x=>x.id===item.id); if(q) result.push({...q,_type:'tf'}); }
+  }
+  return shuffle(result);
+}
+
+function initAnswers(){
+  state.answers = {};
+  state.answered = {};
+  state.uncertain = {};
   state.questions.forEach((q,i)=>{
     state.answers[i] = q._type==='multi' ? [] : (q._type==='big' ? '' : null);
+    state.answered[i] = false;
+    state.uncertain[i] = false;
   });
+}
+
+function startPractice(){
+  state = { mode: 'practice', questions: genAllQuestions(), answers: {}, submitted: false, answered: {}, uncertain: {}, wbRemoved: [], removedWbThisSession: [] };
+  initAnswers();
   render();
 }
 
 function startExam(){
-  state = { mode: 'exam', questions: genQuestions(), answers: {}, submitted: false, answered: {} };
-  state.questions.forEach((q,i)=>{
-    state.answers[i] = q._type==='multi' ? [] : (q._type==='big' ? '' : null);
-  });
+  state = { mode: 'exam', questions: genExamQuestions(), answers: {}, submitted: false, answered: {}, uncertain: {}, wbRemoved: [], removedWbThisSession: [] };
+  initAnswers();
   render();
 }
 
-// Practice mode: selecting an option immediately locks and shows answer
+function startWrongBook(){
+  const qs = genWrongBookQuestions();
+  if(qs.length === 0){ return; }
+  state = { mode: 'wrongbook', questions: qs, answers: {}, submitted: false, answered: {}, uncertain: {}, wbRemoved: [], removedWbThisSession: [] };
+  initAnswers();
+  render();
+}
+
+// ===================== Answer Handling =====================
 function selectOption(qi, letter){
   const q = state.questions[qi];
-  if(state.mode === 'exam'){
-    // exam mode: free toggle until submitted
-    if(state.submitted) return;
-    if(q._type === 'single'){
-      state.answers[qi] = letter;
-    } else if(q._type === 'multi'){
-      let cur = state.answers[qi] || [];
-      if(cur.includes(letter)){ state.answers[qi] = cur.filter(x=>x!==letter); }
-      else { state.answers[qi] = [...cur, letter]; }
-    }
-  } else {
-    // practice mode: single/tf answer immediately on click; multi needs confirm
+  if(state.submitted) return;
+
+  if(state.mode === 'practice' || state.mode === 'wrongbook'){
     if(state.answered[qi]) return; // locked
     if(q._type === 'single'){
       state.answers[qi] = letter;
       state.answered[qi] = true;
+      handleWbOnAnswer(qi);
     } else if(q._type === 'multi'){
-      // toggle selection (not locked yet)
+      let cur = state.answers[qi] || [];
+      if(cur.includes(letter)){ state.answers[qi] = cur.filter(x=>x!==letter); }
+      else { state.answers[qi] = [...cur, letter]; }
+    }
+  } else if(state.mode === 'exam'){
+    if(q._type === 'single'){
+      state.answers[qi] = letter;
+    } else if(q._type === 'multi'){
       let cur = state.answers[qi] || [];
       if(cur.includes(letter)){ state.answers[qi] = cur.filter(x=>x!==letter); }
       else { state.answers[qi] = [...cur, letter]; }
@@ -204,38 +320,94 @@ function selectOption(qi, letter){
   render();
 }
 
-// Practice mode: confirm multi-choice answer
 function confirmMulti(qi){
+  if(state.answered[qi]) return;
   state.answered[qi] = true;
+  handleWbOnAnswer(qi);
   render();
 }
 
-// Practice mode: skip multi (no selection)
 function practiceSkipMulti(qi){
+  if(state.answered[qi]) return;
   state.answered[qi] = true;
+  handleWbOnAnswer(qi);
   render();
 }
 
 function selectTF(qi, val){
-  if(state.mode === 'exam'){
-    if(state.submitted) return;
-    state.answers[qi] = val;
-  } else {
+  if(state.submitted) return;
+  if(state.mode === 'practice' || state.mode === 'wrongbook'){
     if(state.answered[qi]) return;
     state.answers[qi] = val;
     state.answered[qi] = true;
+    handleWbOnAnswer(qi);
+  } else if(state.mode === 'exam'){
+    state.answers[qi] = val;
   }
+  render();
+}
+
+function toggleUncertain(qi){
+  if(state.submitted) return;
+  if(state.mode !== 'exam') return;
+  state.uncertain[qi] = !state.uncertain[qi];
   render();
 }
 
 function inputBig(qi, val){
   if(state.submitted) return;
   state.answers[qi] = val;
-  // Don't re-render to keep focus
+}
+
+// Handle wrong book logic when a question is answered in practice/wrongbook mode
+function handleWbOnAnswer(qi){
+  // No-op; wrong book updates happen in wrongbook mode submit or on answer
+  // For wrongbook mode: update streak immediately on answer
+  if(state.mode !== 'wrongbook') return;
+  const q = state.questions[qi];
+  if(q._type === 'big') return; // big questions not in wrongbook
+  const isCorrect = checkAnswerCorrect(qi);
+  const removed = isCorrect ? markWbCorrect(q._type, q.id) : markWbWrong(q._type, q.id);
+  if(removed){
+    state.removedWbThisSession.push({ type: q._type, id: q.id });
+  }
+}
+
+function checkAnswerCorrect(qi){
+  const q = state.questions[qi];
+  if(q._type === 'single'){
+    return state.answers[qi] === q.answer;
+  } else if(q._type === 'tf'){
+    const correct = q.answer === '√';
+    return (state.answers[qi]==='true' && correct) || (state.answers[qi]==='false' && !correct);
+  } else if(q._type === 'multi'){
+    const ans = [...(state.answers[qi]||[])].sort().join('');
+    const correct = [...q.answer].sort().join('');
+    return ans === correct;
+  }
+  return false;
 }
 
 function submitQuiz(){
   state.submitted = true;
+
+  // Exam mode: record wrong answers + uncertain answers to wrong book
+  if(state.mode === 'exam'){
+    state.questions.forEach((q,i)=>{
+      if(q._type === 'big') return;
+      const isCorrect = checkAnswerCorrect(i);
+      const isUncertain = state.uncertain[i];
+      // Wrong answers go to wrong book
+      if(!isCorrect){
+        addToWrongBook(q._type, q.id);
+      }
+      // Uncertain answers (even if correct) go to wrong book
+      if(isUncertain){
+        addToWrongBook(q._type, q.id);
+      }
+    });
+  }
+
   render();
   setTimeout(()=>{
     const el = document.getElementById('result-area');
@@ -243,6 +415,7 @@ function submitQuiz(){
   },100);
 }
 
+// ===================== Scoring =====================
 function calcScore(){
   let score = 0;
   let correctCount = 0;
@@ -250,18 +423,10 @@ function calcScore(){
   state.questions.forEach((q,i)=>{
     if(q._type === 'single' || q._type === 'tf'){
       totalCount++;
-      const ans = state.answers[i];
-      if(q._type === 'single'){
-        if(ans === q.answer){ score += 2; correctCount++; }
-      } else {
-        const correct = q.answer === '√' ? true : false;
-        if((ans === 'true' && correct) || (ans === 'false' && !correct)){ score += 2; correctCount++; }
-      }
+      if(checkAnswerCorrect(i)){ score += 2; correctCount++; }
     } else if(q._type === 'multi'){
       totalCount++;
-      const ans = [...(state.answers[i]||[])].sort().join('');
-      const correct = [...q.answer].sort().join('');
-      if(ans === correct){ score += 2; correctCount++; }
+      if(checkAnswerCorrect(i)){ score += 2; correctCount++; }
     } else if(q._type === 'big'){
       totalCount++;
       score += 10;
@@ -271,25 +436,15 @@ function calcScore(){
   return { score, correctCount, totalCount };
 }
 
-// Practice mode: calculate live score for answered objective questions only
 function calcLiveScore(){
   let score = 0;
   let answeredObj = 0;
   let correctObj = 0;
   state.questions.forEach((q,i)=>{
     if(q._type === 'big') return;
-    if(!state.answered[i] && !state.submitted) return; // not yet answered
+    if(!state.answered[i] && !state.submitted) return;
     answeredObj++;
-    if(q._type === 'single'){
-      if(state.answers[i] === q.answer){ score += 2; correctObj++; }
-    } else if(q._type === 'tf'){
-      const correct = q.answer === '√';
-      if((state.answers[i]==='true' && correct) || (state.answers[i]==='false' && !correct)){ score += 2; correctObj++; }
-    } else if(q._type === 'multi'){
-      const ans = [...(state.answers[i]||[])].sort().join('');
-      const correct = [...q.answer].sort().join('');
-      if(ans === correct){ score += 2; correctObj++; }
-    }
+    if(checkAnswerCorrect(i)){ score += 2; correctObj++; }
   });
   return { score, answeredObj, correctObj };
 }
@@ -298,55 +453,97 @@ function isAnswered(qi){
   return state.answered[qi] || state.submitted;
 }
 
+// ===================== Rendering =====================
 function render(){
   const app = document.getElementById('app');
   if(state.mode === null){
     app.innerHTML = renderHome();
     document.querySelector('.mode-card.practice').onclick = startPractice;
     document.querySelector('.mode-card.exam').onclick = startExam;
+    const wbCard = document.querySelector('.mode-card.wrongbook');
+    if(getWrongBookCount() > 0){
+      wbCard.onclick = startWrongBook;
+    } else {
+      wbCard.classList.add('disabled');
+    }
+    const clearBtn = document.getElementById('btn-clear-wb');
+    if(clearBtn){
+      clearBtn.onclick = ()=>{
+        if(confirm('确定清空错题本吗？')){ clearWrongBook(); render(); }
+      };
+    }
     return;
   }
 
   const isExam = state.mode === 'exam';
   const isPractice = state.mode === 'practice';
+  const isWrongBook = state.mode === 'wrongbook';
+  const modeLabel = isExam?'模拟考试':isPractice?'自测练习':'错题本刷题';
   let html = '';
 
   // Top bar
   html += `<div class="topbar">
-    <div class="title">毛概期末刷题<span class="sub">${isExam?'模拟考试':'自测练习'}</span></div>
+    <div class="title">毛概期末刷题<span class="sub">${modeLabel}</span></div>
     <div>
       <button class="btn btn-outline btn-sm" onclick="goHome()">返回首页</button>
     </div>
   </div>`;
 
-  // Quiz
   html += '<div class="container"><div class="quiz-area">';
 
-  // Practice mode: live score badge
-  if(isPractice && !state.submitted){
-    const { score, answeredObj, correctObj } = calcLiveScore();
-    const allObjAnswered = state.questions.every((q,i)=> q._type==='big' || isAnswered(i));
-    html += `<div style="margin:6px 0 12px;padding:10px 16px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:.9em;color:#666">已答 ${answeredObj}/30 道客观题　正确 ${correctObj} 道</span>
-      <span class="live-score ${correctObj < answeredObj-correctObj ? 'wrong':''}" style="${correctObj===answeredObj && answeredObj>0 ? '':'display:none'}">${correctObj===answeredObj && answeredObj>0 ? '全对':''}</span>
-      <span style="font-size:1em;font-weight:700;color:#1a1a2e">实时得分：<span style="color:#4caf50">${score}</span> / 60</span>
+  // Wrongbook mode: show removal info
+  if(isWrongBook){
+    const wbCount = getWrongBookCount();
+    const removedCount = state.removedWbThisSession.length;
+    html += `<div style="margin:6px 0 12px;padding:12px 16px;background:#fff3e0;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.06)">
+      <div style="font-size:.9em;color:#e65100;font-weight:600">📋 错题本模式</div>
+      <div style="font-size:.82em;color:#888;margin-top:4px">本次已移除 ${removedCount} 道题（连续答对3次自动移除）　|　错题本剩余：${wbCount} 道</div>
     </div>`;
   }
 
-  // Objective section header
-  html += '<h3 style="margin:6px 0 10px;color:#1a1a2e">第一部分：客观题（共60分）</h3>';
+  // Practice/Wrongbook mode: live score
+  if((isPractice || isWrongBook) && !state.submitted){
+    const totalObj = state.questions.filter(q=>q._type!=='big').length;
+    const { score, answeredObj, correctObj } = calcLiveScore();
+    const allDone = state.questions.every((q,i)=> q._type==='big' || isAnswered(i));
+    html += `<div style="margin:6px 0 12px;padding:10px 16px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:.9em;color:#666">已答 ${answeredObj}/${totalObj} 道　正确 ${correctObj} 道</span>
+      <span style="font-size:1em;font-weight:700;color:#1a1a2e">正确率：<span style="color:${answeredObj>0&&correctObj===answeredObj?'#4caf50':correctObj/answeredObj>=0.6?'#ff9800':'#f44336'}">${answeredObj>0?Math.round(correctObj/answeredObj*100):0}%</span></span>
+    </div>`;
+  }
+
+  // Section header
+  const objQuestions = state.questions.filter(q=>q._type!=='big');
+  const bigQuestions = state.questions.filter(q=>q._type==='big');
+
+  if(objQuestions.length > 0){
+    html += `<h3 style="margin:6px 0 10px;color:#1a1a2e">${isPractice||isWrongBook?'客观题':'第一部分：客观题（共60分）'}</h3>`;
+  }
 
   state.questions.forEach((q,i)=>{
     if(q._type === 'big') return;
     const typeLabel = q._type==='single'?'单选':q._type==='multi'?'多选':'判断';
     const typeClass = q._type;
     const locked = isAnswered(i);
+    const isUncertain = state.uncertain[i];
+
+    // Wrongbook streak info
+    let streakBadge = '';
+    if(isWrongBook){
+      const wb = loadWrongBook();
+      const key = getWbKey(q._type, q.id);
+      if(wb[key]){
+        const streak = wb[key].streak || 0;
+        streakBadge = `<span class="wb-streak">连续答对 ${streak}/3</span>`;
+      }
+    }
+
     html += `<div class="q-card">
       <div class="q-header">
-        <span class="q-type ${typeClass}">${typeLabel}</span>
+        <div><span class="q-type ${typeClass}">${typeLabel}</span>${streakBadge}</div>
         <span class="q-num">第 ${i+1} 题</span>
       </div>
-      <div class="q-stem">${q.stem}<span class="pts">（2分）</span></div>`;
+      <div class="q-stem">${q.stem}<span class="pts">${isPractice||isWrongBook?'':'（2分）'}</span></div>`;
 
     if(q._type === 'single' || q._type === 'multi'){
       const letters = ['A','B','C','D'];
@@ -368,35 +565,53 @@ function render(){
       });
       html += '</ul>';
 
-      // Practice mode: show feedback when locked
-      if(locked && isPractice){
+      // Feedback when locked (practice/wrongbook)
+      if(locked && (isPractice || isWrongBook)){
         const yourAns = q._type==='multi' ? (state.answers[i]||[]).sort().join('') : state.answers[i];
         const correctAns = q._type==='multi' ? [...q.answer].sort().join('') : q.answer;
         const ok = yourAns === correctAns;
+        let extra = '';
+        if(isWrongBook && ok){
+          const wb = loadWrongBook();
+          const key = getWbKey(q._type, q.id);
+          if(!wb[key]){
+            extra = '　🎉 已从错题本移除！';
+          }
+        }
         html += `<div class="feedback ${ok?'correct':'wrong'}">
-          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}</div>
+          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}${extra}</div>
           <div>你的答案：${yourAns||'未作答'}　|　正确答案：${correctAns}</div>
         </div>`;
       }
 
-      // Show explanation when locked (practice) or submitted (exam) — multi only
-      if((locked && isPractice || state.submitted) && q._type==='multi' && q.explanation){
+      // Explanation (multi only) when locked or submitted
+      if((locked && (isPractice || isWrongBook) || state.submitted) && q._type==='multi' && q.explanation){
         html += `<div class="explanation"><div class="exp-title">📚 解析</div><div class="exp-body">${q.explanation}</div></div>`;
       }
 
-      // Exam mode: show feedback when submitted
+      // Exam mode: feedback when submitted
       if(state.submitted && isExam && q._type==='multi'){
         const yourAns = (state.answers[i]||[]).sort().join('');
         const correctAns = [...q.answer].sort().join('');
         const ok = yourAns === correctAns;
+        let wbNote = '';
+        if(!ok || isUncertain) wbNote = '　📌 已加入错题本';
         html += `<div class="feedback ${ok?'correct':'wrong'}">
-          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}</div>
-          <div>你的答案：${yourAns||'未作答'}　|　正确答案：${correctAns}</div>
+          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}${wbNote}</div>
+          <div>你的答案：${yourAns||'未作答'}　|　正确答案：${correctAns}${isUncertain?'　|　⚠️ 标记了不确定':''}</div>
         </div>`;
       }
 
-      // Practice mode: multi confirm button
-      if(isPractice && !locked && q._type==='multi' && (state.answers[i]||[]).length>0){
+      // Exam mode: uncertain button
+      if(isExam && !state.submitted){
+        html += `<div class="uncertain-bar">
+          <button class="uncertain-btn ${isUncertain?'active':''}" onclick="toggleUncertain(${i})">${isUncertain?'✓ 已标记不确定':'⚠️ 标记不确定'}</button>
+          <span class="uncertain-hint">不确定的题即使做对也会加入错题本</span>
+        </div>`;
+      }
+
+      // Practice/Wrongbook: multi confirm button
+      if((isPractice||isWrongBook) && !locked && q._type==='multi' && (state.answers[i]||[]).length>0){
         html += `<div style="margin-top:8px;display:flex;gap:8px">
           <button class="btn btn-primary btn-sm" onclick="confirmMulti(${i})">确认答案</button>
           <button class="btn btn-outline btn-sm" onclick="practiceSkipMulti(${i})">跳过</button>
@@ -419,35 +634,55 @@ function render(){
       });
       html += '</div>';
 
-      if(locked && isPractice){
+      if(locked && (isPractice || isWrongBook)){
         const yourAns = sel === 'true' ? '√' : (sel === 'false' ? '×' : '未作答');
         const ok = (sel==='true' && correct) || (sel==='false' && !correct);
+        let extra = '';
+        if(isWrongBook && ok){
+          const wb = loadWrongBook();
+          const key = getWbKey(q._type, q.id);
+          if(!wb[key]){
+            extra = '　🎉 已从错题本移除！';
+          }
+        }
         html += `<div class="feedback ${ok?'correct':'wrong'}">
-          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}</div>
+          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}${extra}</div>
           <div>你的答案：${yourAns}　|　正确答案：${q.answer}</div>
         </div>`;
       }
 
-      // Show explanation when locked (practice) or submitted (exam) — tf only
-      if((locked && isPractice || state.submitted) && q.explanation){
+      // Explanation (tf) when locked or submitted
+      if((locked && (isPractice || isWrongBook) || state.submitted) && q.explanation){
         html += `<div class="explanation"><div class="exp-title">📚 解析</div><div class="exp-body">${q.explanation}</div></div>`;
       }
 
-      // Exam mode: show feedback when submitted
+      // Exam mode: feedback when submitted
       if(state.submitted && isExam){
         const yourAns = sel === 'true' ? '√' : (sel === 'false' ? '×' : '未作答');
         const ok = (sel==='true' && correct) || (sel==='false' && !correct);
+        let wbNote = '';
+        if(!ok || isUncertain) wbNote = '　📌 已加入错题本';
         html += `<div class="feedback ${ok?'correct':'wrong'}">
-          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}</div>
-          <div>你的答案：${yourAns}　|　正确答案：${q.answer}</div>
+          <div class="fb-title">${ok?'✓ 正确':'✗ 错误'}${wbNote}</div>
+          <div>你的答案：${yourAns}　|　正确答案：${q.answer}${isUncertain?'　|　⚠️ 标记了不确定':''}</div>
+        </div>`;
+      }
+
+      // Exam mode: uncertain button
+      if(isExam && !state.submitted){
+        html += `<div class="uncertain-bar">
+          <button class="uncertain-btn ${isUncertain?'active':''}" onclick="toggleUncertain(${i})">${isUncertain?'✓ 已标记不确定':'⚠️ 标记不确定'}</button>
+          <span class="uncertain-hint">不确定的题即使做对也会加入错题本</span>
         </div>`;
       }
     }
     html += '</div>';
   });
 
-  // Big questions section
-  html += '<h3 style="margin:20px 0 10px;color:#1a1a2e">第二部分：大题·默写填空（共40分，每题10分）</h3>';
+  // Big questions
+  if(bigQuestions.length > 0){
+    html += `<h3 style="margin:20px 0 10px;color:#1a1a2e">${isPractice||isWrongBook?'大题·默写填空':'第二部分：大题·默写填空（共40分，每题10分）'}</h3>`;
+  }
   let bigIdx = 0;
   state.questions.forEach((q,i)=>{
     if(q._type !== 'big') return;
@@ -457,7 +692,7 @@ function render(){
         <span class="q-type big">大题</span>
         <span class="q-num">第 ${bigIdx} 大题</span>
       </div>
-      <div class="q-stem">${q.stem}<span class="pts">（10分）</span></div>
+      <div class="q-stem">${q.stem}<span class="pts">${isPractice||isWrongBook?'':'（10分）'}</span></div>
       <div class="hint">请默写出本题涉及的知识点内容，写完后点击下方"查看答案"对照</div>
       <textarea class="big-textarea" id="big-${i}" placeholder="在此默写知识点..." oninput="inputBig(${i},this.value)" ${state.submitted?'disabled':''}>${state.answers[i]||''}</textarea>`;
 
@@ -482,7 +717,7 @@ function render(){
     html += '</div>';
   });
 
-  // Submit bar (exam mode only)
+  // Submit bar (exam mode)
   if(isExam && !state.submitted){
     const answered = state.questions.filter((q,i)=>{
       if(q._type==='multi') return (state.answers[i]||[]).length>0;
@@ -498,14 +733,15 @@ function render(){
     </div>`;
   }
 
-  // Practice mode: finish button when all objective questions answered
-  if(isPractice && !state.submitted){
-    const allObjAnswered = state.questions.every((q,i)=> q._type==='big' || isAnswered(i));
-    if(allObjAnswered){
+  // Practice/Wrongbook: finish bar when all done
+  if((isPractice || isWrongBook) && !state.submitted){
+    const allDone = state.questions.every((q,i)=> q._type==='big' || isAnswered(i));
+    if(allDone){
+      const restartFn = isPractice ? 'startPractice()' : 'startWrongBook()';
       html += `<div class="submit-bar">
-        <div class="progress-info">客观题已全部完成！</div>
+        <div class="progress-info">${isWrongBook?'错题本刷题完成！':'全部题库刷完！'}</div>
         <div>
-          <button class="btn btn-primary" onclick="startPractice()">再来一轮</button>
+          <button class="btn btn-primary" onclick="${restartFn}">再来一轮</button>
           <button class="btn btn-outline" style="margin-left:8px" onclick="goHome()">返回首页</button>
         </div>
       </div>`;
@@ -518,6 +754,10 @@ function render(){
   if(state.submitted && isExam){
     const { score, correctCount, totalCount } = calcScore();
     const passed = score >= 90;
+    const wbAdded = state.questions.filter((q,i)=>{
+      if(q._type==='big') return false;
+      return !checkAnswerCorrect(i) || state.uncertain[i];
+    }).length;
     html += `<div id="result-area" class="result-overlay">
       <div class="result-box">
         <div class="score-big ${passed?'pass':'fail'}">${score}</div>
@@ -527,24 +767,31 @@ function render(){
           <div>大题：4 道已默写（自评对照参考答案）</div>
           <div>客观题得分：${Math.max(0,score-40)} / 60 分</div>
           <div>大题得分：40 / 40 分（默写即得分）</div>
+          <div style="color:#e65100;font-weight:600">📌 ${wbAdded} 道题已加入错题本</div>
         </div>
         <div class="actions">
           <button class="btn btn-primary" onclick="startExam()">再来一轮</button>
+          <button class="btn btn-warn" onclick="startWrongBook()">刷错题本</button>
           <button class="btn btn-outline" onclick="goHome()">返回首页</button>
         </div>
       </div>
     </div>`;
   }
 
-  // Practice mode: show result when all done
-  if(state.submitted && isPractice){
-    const { score, correctCount, totalCount } = calcScore();
+  // Result (wrongbook mode)
+  if(state.submitted && isWrongBook){
+    const removedCount = state.removedWbThisSession.length;
+    const remaining = getWrongBookCount();
     html += `<div id="result-area" class="result-overlay">
       <div class="result-box">
-        <div class="score-big pass">${score}</div>
-        <div class="score-label">客观题得分：${Math.max(0,score-40)} / 60　大题：40 / 40</div>
+        <div class="score-big pass">完成！</div>
+        <div class="score-label">本次从错题本移除 ${removedCount} 道题</div>
+        <div class="detail">
+          <div>错题本剩余：${remaining} 道</div>
+          <div>继续刷错题本，连续答对3次即可移除</div>
+        </div>
         <div class="actions">
-          <button class="btn btn-primary" onclick="startPractice()">再来一轮</button>
+          <button class="btn btn-warn" onclick="startWrongBook()" ${remaining===0?'disabled':''}>继续刷错题</button>
           <button class="btn btn-outline" onclick="goHome()">返回首页</button>
         </div>
       </div>
@@ -555,23 +802,50 @@ function render(){
 }
 
 function renderHome(){
+  const wbCount = getWrongBookCount();
+  let wbStatsHtml = '';
+  if(wbCount > 0){
+    const wb = loadWrongBook();
+    const byType = { single:0, multi:0, tf:0 };
+    for(const key of Object.keys(wb)){
+      const t = wb[key].type;
+      if(byType[t] !== undefined) byType[t]++;
+    }
+    wbStatsHtml = `<div class="wb-stats">
+      <h4>📋 错题本统计（共 ${wbCount} 题）</h4>
+      <div class="wb-row"><span>单选题</span><span>${byType.single} 题</span></div>
+      <div class="wb-row"><span>多选题</span><span>${byType.multi} 题</span></div>
+      <div class="wb-row"><span>判断题</span><span>${byType.tf} 题</span></div>
+      <div class="wb-clear"><button class="btn btn-outline btn-sm" id="btn-clear-wb">清空错题本</button></div>
+    </div>`;
+  }
+
   return `<div class="home">
     <h1>毛概期末刷题系统</h1>
-    <p class="subtitle">单选 10题 + 多选 10题 + 判断 10题 + 大题 4题　·　满分 100分　·　无限刷题</p>
+    <p class="subtitle">单选78题 + 多选84题 + 判断83题 + 大题36题 · 无限刷题</p>
     <div>
       <div class="mode-card practice">
         <div class="icon">📝</div>
         <h3>自测练习</h3>
-        <p>逐题作答，选完即出答案，实时反馈</p>
+        <p>全部题库，逐题作答，选完即出答案</p>
+        <span class="badge" style="background:#e8f5e9;color:#2e7d32">全量题库</span>
       </div>
       <div class="mode-card exam">
         <div class="icon">🎯</div>
         <h3>模拟考试</h3>
-        <p>完整100分模拟，提交后统一出成绩</p>
+        <p>10单选+10多选+10判断+4大题，提交出成绩</p>
+        <span class="badge" style="background:#e3f2fd;color:#1565c0">100分模拟</span>
+      </div>
+      <div class="mode-card wrongbook">
+        <div class="icon">❌</div>
+        <h3>错题本刷题</h3>
+        <p>${wbCount>0?'攻克错题，连续答对3次移除':'暂无错题，先去做模拟考试吧'}</p>
+        <span class="badge">${wbCount} 道错题</span>
       </div>
     </div>
+    ${wbStatsHtml}
     <div style="margin-top:24px;color:#999;font-size:.8em">
-      题库：单选78题 · 多选84题 · 判断83题 · 大题36题
+      错题自动记录在浏览器本地，连续答对3次自动移除
     </div>
   </div>`;
 }
@@ -579,12 +853,14 @@ function renderHome(){
 window.goHome = goHome;
 window.startPractice = startPractice;
 window.startExam = startExam;
+window.startWrongBook = startWrongBook;
 window.selectOption = selectOption;
 window.selectTF = selectTF;
 window.inputBig = inputBig;
 window.submitQuiz = submitQuiz;
 window.confirmMulti = confirmMulti;
 window.practiceSkipMulti = practiceSkipMulti;
+window.toggleUncertain = toggleUncertain;
 
 render();
 </script>
